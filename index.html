@@ -44,8 +44,8 @@ button{cursor:pointer}
 .app{
   width:calc(100% - 28px);
   max-width:960px;
-  margin:20px auto 40px;
-  padding:24px 26px 28px;
+  margin:12px auto 24px;
+  padding:16px 26px 14px;
   border:1px solid #e5e5e5;
   border-radius:30px;
   background:#fff;
@@ -57,7 +57,7 @@ button{cursor:pointer}
   display:flex;
   align-items:center;
   justify-content:space-between;
-  margin-bottom:36px;
+  margin-bottom:18px;
   gap:12px;
 }
 .brand{
@@ -636,35 +636,47 @@ button{cursor:pointer}
 }
 .model-chip.active{background:#222;color:#fff;border-color:#222}
 
-/* Library Binder / Divider Tabs */
+/* Library Horizontal Binder / Divider Tabs & Independent Groups */
 .binder-layout{
-  display:grid;
-  grid-template-columns:56px minmax(0, 1fr);
-  align-items:stretch;
+  display:flex;
+  flex-direction:column;
+  gap:0;
   position:relative;
-  min-height:max(560px, calc(100vh - 210px));
+  min-height:max(540px, calc(100vh - 160px));
+  min-height:max(540px, calc(100dvh - 160px));
 }
 .binder-tabs{
   display:flex;
-  flex-direction:column;
-  gap:5px;
-  padding-top:12px;
+  flex-direction:row;
+  align-items:flex-end;
+  gap:4px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:0 10px 0;
+  margin-bottom:-1px;
+  flex-wrap:nowrap;
   position:relative;
   z-index:2;
 }
+.binder-tabs::-webkit-scrollbar{display:none}
 .binder-tab{
   position:relative;
+  flex:0 0 auto;
+  white-space:nowrap;
   border:1px solid #dcdcdc;
-  border-right:0;
-  border-radius:10px 0 0 10px;
+  border-bottom:0;
+  border-radius:10px 10px 0 0;
   background:#ececec;
   color:#555;
-  padding:12px 4px;
-  font-size:11.5px;
+  padding:9px 13px 8px;
+  font-size:12.5px;
   font-weight:700;
-  text-align:center;
-  line-height:1.25;
-  margin-right:-1px;
+  line-height:1.2;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
   transition:background .15s,color .15s;
 }
 .binder-tab:hover{background:#f4f4f4;color:#222}
@@ -672,30 +684,188 @@ button{cursor:pointer}
   background:#fff;
   color:#111;
   border-color:#d4d4d4;
-  border-right:1px solid #fff;
-  padding-right:6px;
-  box-shadow:-2px 2px 6px rgba(0,0,0,.04);
+  border-bottom:1px solid #fff;
+  padding-bottom:9px;
+  box-shadow:0 -2px 6px rgba(0,0,0,.04);
   z-index:3;
 }
 .binder-tab .tab-count{
-  display:block;
-  font-size:9.5px;
+  font-size:10.5px;
   font-weight:600;
   color:#888;
-  margin-top:2px;
 }
-.binder-tab.active .tab-count{color:#555}
+.binder-tab.active .tab-count{
+  color:#555;
+}
 .binder-sheet{
   background:#fff;
   border:1px solid #d4d4d4;
   border-radius:14px;
   border-top-left-radius:10px;
   padding:16px 14px;
-  min-height:max(560px, calc(100vh - 210px));
+  min-height:max(540px, calc(100vh - 160px));
+  min-height:max(540px, calc(100dvh - 160px));
   position:relative;
   z-index:1;
   min-width:0;
-  overflow:hidden;
+  overflow:visible;
+}
+.lib-group-bar{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  overflow-x:auto;
+  overflow-y:hidden;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-width:none;
+  padding:2px 0 8px;
+  margin-bottom:6px;
+  border-bottom:1px solid #efefef;
+}
+.lib-group-bar::-webkit-scrollbar{display:none}
+.group-chip{
+  flex:0 0 auto;
+  white-space:nowrap;
+  border:1px solid #e0e0e0;
+  background:#f7f7f7;
+  color:#444;
+  border-radius:8px;
+  padding:5px 10px;
+  font-size:12px;
+  font-weight:600;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  -webkit-user-select:none;
+  user-select:none;
+  -webkit-touch-callout:none;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.group-chip:hover{background:#ededed;color:#111}
+.group-chip.active{
+  background:#222;
+  color:#fff;
+  border-color:#222;
+}
+.group-chip .grp-count{
+  font-size:10.5px;
+  opacity:.72;
+  font-weight:600;
+}
+.group-chip-add{
+  flex:0 0 auto;
+  white-space:nowrap;
+  border:1px solid #d4d4d4;
+  background:#fff;
+  color:#444;
+  border-radius:8px;
+  padding:5px 10px;
+  font-size:12px;
+  font-weight:600;
+}
+.group-chip-add:hover{border-color:#555;color:#111;background:#fafafa}
+.lib-group-actions{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  flex-wrap:wrap;
+  background:#f7f7f7;
+  border:1px solid #e8e8e8;
+  border-radius:9px;
+  padding:6px 10px;
+  margin-bottom:10px;
+  font-size:12px;
+  color:#555;
+}
+.lib-search-row{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-bottom:12px;
+}
+.lib-search-row .input{
+  flex:1;
+  padding:8px 11px;
+  font-size:13.5px;
+  border-radius:10px;
+  background:#fafafa;
+}
+.lib-search-row .input:focus{background:#fff}
+.lib-item-meta{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  margin:4px 0 6px;
+}
+.lib-meta-pill{
+  font-size:11px;
+  line-height:1.3;
+  color:#555;
+  background:#efefef;
+  border:1px solid #e4e4e4;
+  border-radius:6px;
+  padding:2px 7px;
+  max-width:100%;
+  overflow-wrap:anywhere;
+}
+.lib-meta-pill.grp{
+  background:#222;
+  color:#fff;
+  border-color:#222;
+}
+.lib-editor.inline-mode{
+  border-color:#222;
+  background:#f4f4f4;
+  box-shadow:0 4px 16px rgba(0,0,0,.07);
+  margin:0 0 10px;
+}
+.preset-item-main{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:2px;
+  min-width:0;
+  flex:1;
+}
+.preset-item-title{
+  font-weight:600;
+  word-break:break-word;
+}
+.preset-item-sub{
+  font-size:11.5px;
+  opacity:.72;
+  word-break:break-word;
+}
+.group-del-check{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  background:#f7f7f7;
+  border:1px solid #e4e4e4;
+  border-radius:10px;
+  padding:10px 12px;
+  margin-bottom:16px;
+  font-size:13.5px;
+  color:#333;
+  cursor:pointer;
+}
+.group-del-check input{
+  accent-color:#b42318;
+  width:16px;
+  height:16px;
+  flex:none;
+}
+.group-action-stack{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  margin-bottom:14px;
+}
+.group-action-stack .secondary,
+.group-action-stack .danger{
+  width:100%;
+  justify-content:center;
 }
 .lib-item{
   border:1px solid #e6e6e6;
@@ -802,6 +972,12 @@ button{cursor:pointer}
   border:1px solid var(--line);
   background:var(--soft);
   position:relative;
+  transition:opacity .12s ease,transform .12s ease;
+}
+.hist-lib-item.removing{
+  opacity:0;
+  transform:scale(.88);
+  pointer-events:none;
 }
 .hist-lib-item img{
   width:100%;
@@ -964,7 +1140,7 @@ button{cursor:pointer}
   box-shadow:0 12px 40px rgba(0,0,0,.35);
 }
 
-.footer{text-align:center;color:#aaa;font-size:10px;letter-spacing:.12em;margin-top:28px}
+.footer{text-align:center;color:#aaa;font-size:10px;letter-spacing:.12em;margin-top:10px}
 .toast{
   position:fixed;
   bottom:20px;
@@ -988,8 +1164,8 @@ button{cursor:pointer}
   input,textarea,select,.input,.select,.textarea,.preset-row .select{font-size:16px!important}
 }
 @media(max-width:600px){
-  .app{width:calc(100% - 18px);margin:14px auto calc(26px + env(safe-area-inset-bottom, 0px));padding:18px 14px 20px;border-radius:24px}
-  .top{margin-bottom:24px}
+  .app{width:calc(100% - 18px);margin:8px auto max(8px, env(safe-area-inset-bottom, 0px));padding:12px 14px 10px;border-radius:24px}
+  .top{margin-bottom:16px}
   .brand{font-size:17px}
   .hero h1{font-size:30px}
   .hero p{font-size:14px}
@@ -1000,9 +1176,9 @@ button{cursor:pointer}
   .grid3{grid-template-columns:1fr 1fr 1fr;gap:8px}
   .preview{min-height:240px}
   .decision-actions{grid-template-columns:1fr}
-  .binder-layout{grid-template-columns:46px minmax(0, 1fr);min-height:max(520px, calc(100vh - 180px))}
-  .binder-tab{font-size:10.5px;padding:10px 3px}
-  .binder-sheet{padding:12px 10px;min-height:max(520px, calc(100vh - 180px))}
+  .binder-layout{min-height:max(540px, calc(100vh - 150px));min-height:max(540px, calc(100dvh - 150px))}
+  .binder-tab{font-size:12.5px;padding:7px 12px}
+  .binder-sheet{padding:13px 11px;min-height:max(540px, calc(100vh - 150px));min-height:max(540px, calc(100dvh - 150px))}
 }
 </style>
 </head>
@@ -1077,11 +1253,11 @@ button{cursor:pointer}
             <button class="secondary btn-sm" type="button" id="uploadPersonaRefBtn">＋ 参考图</button>
             <button class="secondary btn-sm" type="button" id="clearPersonaBtn">清空全部</button>
           </div>
-          <select class="select" id="personaLibSelect" style="padding:8px 10px;font-size:13px"><option value="">— 从文件夹选择人设添加 —</option></select>
+          <button type="button" class="model-trigger" id="personaLibSelectBtn" style="padding:8px 10px;font-size:13px"><span id="personaLibSelectLabel">— 从文件夹选择人设添加 —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
           <input type="file" id="personaFile" accept=".docx,.pdf,.txt,.md,.text" class="hidden" multiple>
           <input type="file" id="personaRefFile" accept="image/*" class="hidden" multiple>
           <div id="personaCards"></div>
-          <div class="hint">人设卡与参考图均为选填，可单独使用或组合使用；开启“锁脸”会加强面部一致性要求。</div>
+          <div class="hint">人设卡与参考图均为选填。GPT 模式支持读取参考图与锁脸；NovelAI 为纯 tag 生图，不会读取参考图。</div>
         </div>
 
         <!-- GPT Prompts -->
@@ -1089,7 +1265,7 @@ button{cursor:pointer}
           <div class="prompt-pair">
             <div class="field" style="margin-bottom:10px">
               <label>提示词方案 <span>正反面一起保存与调用</span></label>
-              <select class="select" id="gptPromptPreset" style="padding:8px 10px;font-size:13px"><option value="">— 选择已保存的 GPT 提示词方案 —</option></select>
+              <button type="button" class="model-trigger" id="gptPromptPresetBtn" style="padding:8px 10px;font-size:13px"><span id="gptPromptPresetLabel">— 选择已保存的 GPT 提示词方案 —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div class="field" style="margin-bottom:12px">
               <label>正面提示词 <span>Positive Prompt</span></label>
@@ -1103,29 +1279,22 @@ button{cursor:pointer}
           <div class="field">
             <label>姿势 / 动作 <span>Pose · 非必填</span></label>
             <div class="preset-row">
-              <select class="select" id="gptPosePreset"><option value="">— 选择已保存的姿势方案（不读例图） —</option></select>
+              <button type="button" class="model-trigger" id="gptPosePresetBtn" style="padding:8px 10px;font-size:13px"><span id="gptPosePresetLabel">— 选择已保存的姿势方案（不读例图） —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <textarea class="textarea compact" id="gptPose" placeholder="可选：描述人物姿势、动作、手部位置或互动方式……"></textarea>
           </div>
         </div>
 
-        <!-- Novel Prompts (Simplified) -->
+        <!-- Novel Prompts: 画师串(正+反) + 姿势 -->
         <div class="novel-only">
-          <div class="field">
-            <label>画师串 <span>Artist Tags</span></label>
-            <div class="preset-row">
-              <select class="select" id="naiArtistPreset"><option value="">— 选择已保存的画师串方案 —</option></select>
-            </div>
-            <textarea class="textarea compact" id="naiArtist" placeholder="artist:name, artist:name..."></textarea>
-          </div>
           <div class="prompt-pair">
             <div class="field" style="margin-bottom:10px">
-              <label>提示词方案 <span>正反面一起保存与调用</span></label>
-              <select class="select" id="naiPositivePreset" style="padding:8px 10px;font-size:13px"><option value="">— 选择已保存的 Novel 提示词方案 —</option></select>
+              <label>画师串方案 <span>画师串与反面词一起保存与调用</span></label>
+              <button type="button" class="model-trigger" id="naiArtistPresetBtn" style="padding:8px 10px;font-size:13px"><span id="naiArtistPresetLabel">— 选择已保存的画师串方案（不读例图） —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <div class="field" style="margin-bottom:12px">
-              <label>正面提示词 <span>Positive Prompt</span></label>
-              <textarea class="textarea" id="naiPositive" placeholder="1girl, long hair, blue eyes, white dress, garden, soft light..."></textarea>
+              <label>画师串 <span>Artist Tags</span></label>
+              <textarea class="textarea" id="naiArtist" placeholder="artist:name, artist:name..."></textarea>
             </div>
             <div class="field">
               <label>反向提示词 <span>Undesired Content</span></label>
@@ -1135,7 +1304,7 @@ button{cursor:pointer}
           <div class="field">
             <label>姿势 / 动作 <span>Pose · 非必填</span></label>
             <div class="preset-row">
-              <select class="select" id="naiPosePreset"><option value="">— 选择已保存的姿势方案（不读例图） —</option></select>
+              <button type="button" class="model-trigger" id="naiPosePresetBtn" style="padding:8px 10px;font-size:13px"><span id="naiPosePresetLabel">— 选择已保存的姿势方案（不读例图） —</span><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:none;opacity:.55"><path d="m6 9 6 6 6-6"/></svg></button>
             </div>
             <textarea class="textarea compact" id="naiPose" placeholder="standing, looking back..."></textarea>
           </div>
@@ -1194,6 +1363,10 @@ button{cursor:pointer}
           <div class="toggleline"><span>SMEA</span><input type="checkbox" id="naiSmea"></div>
         </div>
 
+        <details style="margin:10px 0 12px;background:#fff;border:1px solid #e4e4e4;border-radius:10px;padding:8px 11px">
+          <summary style="font-size:12px;color:#666;cursor:pointer;font-weight:600">查看实际发送的提示词</summary>
+          <div id="livePromptPreview" style="margin-top:8px;font-size:12px;color:#333;white-space:pre-wrap;word-break:break-word;max-height:160px;overflow-y:auto;line-height:1.5"></div>
+        </details>
         <button type="button" class="primary generate" id="generate">
           <span id="generateText">开始生成</span>
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
@@ -1361,6 +1534,12 @@ button{cursor:pointer}
             <input class="input" id="naiManualModel" placeholder="例如：nai-diffusion-4-5-full">
             <button type="button" class="secondary btn-sm" id="addNaiModelBtn">添加</button>
           </div>
+          <div class="actions" style="margin-top:6px;gap:5px">
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-4-5-full">+ V4.5 Full</button>
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-4-5-curated">+ V4.5 Curated</button>
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-4-full">+ V4 Full</button>
+            <button type="button" class="secondary btn-sm" data-quick-nai-model="nai-diffusion-3">+ V3</button>
+          </div>
         </div>
         <div class="actions">
           <button type="button" class="primary btn-sm" id="saveNaiProfileBtn">保存方案</button>
@@ -1381,12 +1560,12 @@ button{cursor:pointer}
 
     <div class="binder-layout">
       <div class="binder-tabs" id="binderTabs">
-        <button type="button" class="binder-tab active" data-lib="gpt_prompt">GPT<br>提示词<span class="tab-count" id="cnt_gpt_prompt">0</span></button>
-        <button type="button" class="binder-tab" data-lib="novel_prompt">Novel<br>提示词<span class="tab-count" id="cnt_novel_prompt">0</span></button>
+        <button type="button" class="binder-tab active" data-lib="gpt_prompt">GPT 提示词<span class="tab-count" id="cnt_gpt_prompt">0</span></button>
+        <button type="button" class="binder-tab" data-lib="novel_prompt">Novel 提示词<span class="tab-count" id="cnt_novel_prompt">0</span></button>
         <button type="button" class="binder-tab" data-lib="artist">画师串<span class="tab-count" id="cnt_artist">0</span></button>
         <button type="button" class="binder-tab" data-lib="pose">姿势<span class="tab-count" id="cnt_pose">0</span></button>
         <button type="button" class="binder-tab" data-lib="persona">人设<span class="tab-count" id="cnt_persona">0</span></button>
-        <button type="button" class="binder-tab" data-lib="history">历史<br>生图<span class="tab-count" id="cnt_history">0</span></button>
+        <button type="button" class="binder-tab" data-lib="history">历史生图<span class="tab-count" id="cnt_history">0</span></button>
       </div>
 
       <div class="binder-sheet">
@@ -1405,22 +1584,50 @@ button{cursor:pointer}
           <input type="file" id="libImportFile" accept=".docx,.txt,.md,.text,.json,application/json" multiple class="hidden">
         </div>
         <div class="lib-sheet-desc" id="libSheetDesc">仅在 GPT 生图板块中显示与调用，与 Novel 提示词不互通。</div>
+
+        <!-- Independent Groups Bar (长按分组可重命名/删除) -->
+        <div class="lib-group-bar" id="libGroupBar"></div>
+
+        <!-- Library Search -->
+        <div class="lib-search-row" id="libSearchRow">
+          <input type="search" class="input" id="libSearchInput" placeholder="搜索名称、作者、关键词或内容……" autocomplete="off">
+        </div>
+
         <div class="hist-batch-bar hidden" id="histBatchBar">
           <div class="actions" style="gap:6px">
             <button type="button" class="secondary btn-sm" id="histSelectAllBtn">全选</button>
             <span class="subtle" id="histSelectedCount">已选 0 张</span>
           </div>
-          <div class="actions" style="gap:6px">
+          <div class="actions" style="gap:6px;flex-wrap:wrap">
+            <select class="select hidden" id="histBatchGroupSelect" style="width:auto;padding:5px 8px;font-size:12px;border-radius:8px"></select>
+            <button type="button" class="secondary btn-sm hidden" id="histBatchMoveBtn">移至分组</button>
             <button type="button" class="danger btn-sm" id="histBatchDeleteBtn">删除所选</button>
             <button type="button" class="secondary btn-sm" id="histBatchCancelBtn">取消</button>
           </div>
         </div>
 
-        <!-- Editor -->
+        <!-- Editor Home (holds editor when creating new item or parked) -->
+        <div id="libEditorHome">
         <div class="lib-editor hidden" id="libEditor">
-          <div class="field" style="margin-bottom:12px">
-            <label>方案名称</label>
-            <input class="input" id="libItemName" placeholder="给这个方案起个名字……">
+          <div class="grid2" style="margin-bottom:12px;gap:10px">
+            <div class="field" style="margin-bottom:0">
+              <label>方案名称</label>
+              <input class="input" id="libItemName" placeholder="给这个方案起个名字……">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>所属分组</label>
+              <select class="select" id="libItemGroup"></select>
+            </div>
+          </div>
+          <div class="grid2" style="margin-bottom:12px;gap:10px">
+            <div class="field" style="margin-bottom:0">
+              <label>作者 <span>仅用于搜索，不读入</span></label>
+              <input class="input" id="libItemAuthor" placeholder="可选：原作者 / 来源">
+            </div>
+            <div class="field" style="margin-bottom:0">
+              <label>搜索关键词 <span>仅用于搜索，不读入</span></label>
+              <input class="input" id="libItemKeywords" placeholder="可选：如 古风, 逆光, 双人">
+            </div>
           </div>
           <div class="field" style="margin-bottom:12px">
             <label id="libContentLabel">正面提示词内容</label>
@@ -1456,6 +1663,7 @@ button{cursor:pointer}
             <button type="button" class="secondary btn-sm" id="libCancelBtn">取消</button>
           </div>
         </div>
+        </div>
 
         <div id="libList"></div>
       </div>
@@ -1477,6 +1685,50 @@ button{cursor:pointer}
   </div>
 </div>
 
+<!-- Group Create / Rename Modal -->
+<div class="modalback" id="groupModal">
+  <div class="modal">
+    <h3 id="groupModalTitle">新建分组</h3>
+    <div class="field" style="margin-bottom:16px">
+      <input class="input" id="groupModalInput" placeholder="输入分组名称……" maxlength="32">
+    </div>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="secondary btn-sm" id="groupModalCancel">取消</button>
+      <button type="button" class="primary btn-sm" id="groupModalOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<!-- Group Long-Press Action Modal -->
+<div class="modalback" id="groupActionModal">
+  <div class="modal">
+    <h3 id="groupActionTitle">管理分组</h3>
+    <div class="group-action-stack">
+      <button type="button" class="secondary" id="groupActionRenameBtn">重命名分组</button>
+      <button type="button" class="danger" id="groupActionDeleteBtn">删除分组</button>
+    </div>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="secondary btn-sm" id="groupActionCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Group Modal with option to also delete items -->
+<div class="modalback" id="deleteGroupModal">
+  <div class="modal">
+    <h3 id="deleteGroupTitle">删除分组</h3>
+    <p id="deleteGroupMsg" style="margin-bottom:12px">确定删除该分组吗？</p>
+    <label class="group-del-check">
+      <input type="checkbox" id="deleteGroupWithItems">
+      <span>同时删除该分组内的全部文件（不勾选则放入“默认分组”）</span>
+    </label>
+    <div class="actions" style="justify-content:flex-end">
+      <button type="button" class="secondary btn-sm" id="deleteGroupCancel">取消</button>
+      <button type="button" class="danger btn-sm" id="deleteGroupOk">确认删除</button>
+    </div>
+  </div>
+</div>
+
 <!-- Searchable Model Picker Modal -->
 <div class="modalback" id="modelPickerModal">
   <div class="modal model-picker-modal">
@@ -1488,6 +1740,20 @@ button{cursor:pointer}
     </div>
     <input type="search" class="input" id="modelSearchInput" placeholder="输入关键词搜索模型……" autocomplete="off">
     <div class="model-picker-list" id="modelPickerList"></div>
+  </div>
+</div>
+
+<!-- Searchable Preset Picker Modal -->
+<div class="modalback" id="presetPickerModal">
+  <div class="modal model-picker-modal">
+    <div class="model-picker-head">
+      <h3 id="presetPickerTitle">选择方案</h3>
+      <button type="button" class="icon-back" id="closePresetPicker" aria-label="关闭">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </button>
+    </div>
+    <input type="search" class="input" id="presetSearchInput" placeholder="输入关键词搜索方案……" autocomplete="off">
+    <div class="model-picker-list" id="presetPickerList"></div>
   </div>
 </div>
 
@@ -1525,6 +1791,7 @@ button{cursor:pointer}
 const $=id=>document.getElementById(id);
 const storeKey='imageStudio_v1';
 
+const allLibTabKeys=['gpt_prompt','novel_prompt','artist','pose','persona','history'];
 const defaultState=()=>({
   tab:'gpt',
   personas:[],
@@ -1533,7 +1800,8 @@ const defaultState=()=>({
   settings:{},
   apiProfiles:{gpt:[],novel:[]},
   activeApiProfile:{gpt:'',novel:''},
-  library:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]}
+  library:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]},
+  libraryGroups:{gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[],history:[]}
 });
 
 let state=defaultState();
@@ -1553,11 +1821,14 @@ let editingNaiProfileId=null;
 let modelPickerProvider='gpt';
 let histBatchMode=false;
 let histSelected=new Set();
+let activeGroupByTab={gpt_prompt:'__all__',novel_prompt:'__all__',artist:'__all__',pose:'__all__',persona:'__all__',history:'__all__'};
+let groupModalMode='create';
+let groupModalTargetId='';
 
 const libMeta={
   gpt_prompt:{title:'GPT 提示词方案',desc:'仅在 GPT 生图板块中显示与调用，与 Novel 提示词不互通。',label:'GPT 正面提示词内容',placeholder:'描述画面、构图、光线、质感……'},
   novel_prompt:{title:'Novel 提示词方案',desc:'仅在 Novel 生图板块中显示与调用，与 GPT 提示词不互通。',label:'Novel 正面提示词内容',placeholder:'1girl, long hair, blue eyes, white dress...'},
-  artist:{title:'画师串方案',desc:'可多选上传例图仅作画风参考；在生图界面选择此方案时不会读取例图。',label:'画师串 Tag',placeholder:'artist:name, artist:name...'},
+  artist:{title:'画师串方案',desc:'画师串与反面提示词一起保存与调用；例图仅作画风参考，选择方案时不会读取。',label:'画师串 Tag',placeholder:'artist:name, artist:name...'},
   pose:{title:'姿势方案',desc:'可多选上传例图仅作参考；在生图界面选择此姿势方案时不会读取例图。',label:'姿势 / 动作提示词',placeholder:'standing, looking back, hand on hip...'},
   persona:{title:'角色人设方案',desc:'支持人设文字、参考图与锁脸；选择方案后会一并读入。',label:'角色人设内容（选填）',placeholder:'填写角色的外貌、发型、瞳色、服装、性格气质等视觉特征……'},
   history:{title:'历史生图',desc:'查看所有已生成的图片，点击查看大图，支持单张删除或批量删除。',label:'',placeholder:''}
@@ -1588,6 +1859,8 @@ function hydrateState(raw){
   if(!state.activeApiProfile||typeof state.activeApiProfile!=='object')state.activeApiProfile={gpt:'',novel:''};
   if(!state.library||typeof state.library!=='object')state.library={gpt_prompt:[],novel_prompt:[],artist:[],pose:[],persona:[]};
   ['gpt_prompt','novel_prompt','artist','pose','persona'].forEach(k=>{if(!Array.isArray(state.library[k]))state.library[k]=[]});
+  if(!state.libraryGroups||typeof state.libraryGroups!=='object')state.libraryGroups={};
+  allLibTabKeys.forEach(k=>{if(!Array.isArray(state.libraryGroups[k]))state.libraryGroups[k]=[]});
 
   // Migrate legacy single settings if profiles are empty
   const s=state.settings||{};
@@ -1646,9 +1919,12 @@ async function idbSet(key,val){
 }
 
 let _persistWarned=false;
+let _persistTimer=null;
 function persist(){
-  const snapshot=state;
-  openIDB().then(()=>idbSet(idbKey,snapshot)).then(()=>{
+  clearTimeout(_persistTimer);
+  _persistTimer=setTimeout(()=>{
+    const snapshot=state;
+    openIDB().then(()=>idbSet(idbKey,snapshot)).then(()=>{
     try{
       // Keep a lightweight metadata-free copy out of localStorage once IDB succeeds
       localStorage.setItem(storeKey+'_migrated','1');
@@ -1663,6 +1939,7 @@ function persist(){
       }
     }
   });
+  },80);
 }
 
 async function loadFromIDB(){
@@ -1885,12 +2162,40 @@ async function fetchModelsFor(provider,fromWorkspace){
   }
   if(!key){setStatus('请先填写 API Key / Token。','err');toast('请先填写 API Key');return}
 
-  const endpoint=isGpt?normalizeOpenAIBase(base)+'/models':normalizeOpenAIBase(base)+'/models';
+  const normBase=normalizeOpenAIBase(base);
+  const candidates=[normBase+'/models'];
+  if(!/\/v1$/i.test(normBase))candidates.push(normBase+'/v1/models');
+  try{
+    const u=new URL(normBase);
+    const originV1=u.origin+'/v1/models';
+    const originApiV1=u.origin+'/api/v1/models';
+    if(!candidates.includes(originV1))candidates.push(originV1);
+    if(!candidates.includes(originApiV1))candidates.push(originApiV1);
+  }catch(_){}
   setStatus('正在拉取模型列表…','');
   try{
-    const r=await fetch(endpoint,{headers:{'Authorization':'Bearer '+key}});
-    if(!r.ok)throw Error(`HTTP ${r.status}：${(await r.text()).slice(0,200)}`);
-    const j=await r.json();
+    let j=null,usedEndpoint='',lastErr='';
+    for(const ep of candidates){
+      try{
+        const r=await fetch(ep,{headers:{'Authorization':'Bearer '+key}});
+        if(r.ok){
+          j=await r.json();
+          usedEndpoint=ep;
+          break;
+        }
+        lastErr=`HTTP ${r.status}：${(await r.text()).slice(0,200)}`;
+        if(r.status!==404&&r.status!==405)throw Error(lastErr);
+      }catch(fe){
+        lastErr=fe.message||lastErr;
+        if(!/404|405|Failed to fetch/i.test(lastErr))throw fe;
+      }
+    }
+    if(!j)throw Error((lastErr||'未找到模型接口')+'（已自动尝试：'+candidates.map(x=>x.replace(/^https?:\/\/[^/]+/,'')).join('、')+'）');
+    if(usedEndpoint&&usedEndpoint!==normBase+'/models'){
+      const newBase=usedEndpoint.replace(/\/models$/i,'');
+      profile.base=newBase;
+      $(isGpt?'gptBase':'naiBase').value=newBase;
+    }
     let models=[];
     if(Array.isArray(j.data))models=j.data.map(x=>typeof x==='string'?x:x.id).filter(Boolean);
     else if(Array.isArray(j.models))models=j.models.map(x=>typeof x==='string'?x:(x.id||x.name)).filter(Boolean);
@@ -1909,7 +2214,7 @@ async function fetchModelsFor(provider,fromWorkspace){
     setStatus(`拉取成功，共获取 ${models.length} 个模型。`,'ok');
     toast(`已拉取 ${models.length} 个模型`);
   }catch(e){
-    const extra=!isGpt?'（若为官方 NovelAI 接口，可在下方手动添加模型 ID）':'';
+    const extra=!isGpt?'（该站点可能不支持 /models 自动拉取，请直接点下方快捷按钮或手动添加模型 ID）':'';
     setStatus(`拉取失败：${e.message||'网络或接口错误'}${extra}`,'err');
     toast('模型拉取失败');
   }
@@ -1920,8 +2225,7 @@ $('fetchNaiModelsBtn').onclick=()=>fetchModelsFor('novel',false);
 $('quickFetchGptBtn').onclick=()=>fetchModelsFor('gpt',true);
 $('quickFetchNaiBtn').onclick=()=>fetchModelsFor('novel',true);
 
-$('addNaiModelBtn').onclick=()=>{
-  const m=$('naiManualModel').value.trim();
+function addNaiModel(m){
   if(!m){toast('请输入模型 ID');return}
   let p=getActiveProfile('novel');
   if(!p)p=saveProfile('novel');
@@ -1932,8 +2236,13 @@ $('addNaiModelBtn').onclick=()=>{
   persist();
   renderModelChips('nai',p.models,p.selectedModel);
   syncActiveModelsToWorkspace();
-  toast(`已添加模型：${m}`);
-};
+  toast(`已添加并选用：${m}`);
+}
+$('addNaiModelBtn').onclick=()=>addNaiModel($('naiManualModel').value.trim());
+document.addEventListener('click',e=>{
+  const q=e.target.closest('[data-quick-nai-model]');
+  if(q)addNaiModel(q.dataset.quickNaiModel);
+});
 
 function renderModelPickerList(){
   const p=getActiveProfile(modelPickerProvider);
@@ -1991,55 +2300,347 @@ function updateLibCounts(){
   if(hc)hc.textContent=(state.history||[]).length;
 }
 
+let _presetPickerCfg=null;
 function syncPresetDropdowns(){
-  const fill=(selectId,libKey,placeholder)=>{
-    const sel=$(selectId);
-    const prev=sel.value;
+  // Labels remain synced automatically when picking; reset if deleted
+  const check=(lblId,libKey,defText)=>{
+    const el=$(lblId);
+    if(!el)return;
     const list=state.library[libKey]||[];
-    sel.innerHTML=`<option value="">${placeholder}</option>`+list.map(it=>`<option value="${esc(it.id)}">${esc(it.name||'未命名方案')}</option>`).join('');
-    if(list.some(it=>it.id===prev))sel.value=prev;
-  };
-  fill('gptPromptPreset','gpt_prompt','— 选择已保存的 GPT 提示词方案 —');
-  fill('naiPositivePreset','novel_prompt','— 选择已保存的 Novel 提示词方案 —');
-  fill('naiArtistPreset','artist','— 选择已保存的画师串方案（不读例图） —');
-  fill('gptPosePreset','pose','— 选择已保存的姿势方案（不读例图） —');
-  fill('naiPosePreset','pose','— 选择已保存的姿势方案（不读例图） —');
-  fill('personaLibSelect','persona','— 从文件夹选择人设添加 —');
-}
-
-function bindPresetSelect(selectId,libKey,targetTextareaId,targetNegId){
-  $(selectId).onchange=()=>{
-    const id=$(selectId).value;
-    if(!id)return;
-    const item=(state.library[libKey]||[]).find(x=>x.id===id);
-    if(item){
-      // Strictly copy ONLY text content — pose example images are NEVER read here.
-      $(targetTextareaId).value=item.content||'';
-      if(targetNegId&&$(targetNegId))$(targetNegId).value=item.negative||'';
-      updatePromptCount();
-      toast(`已载入方案：${item.name}`);
+    if(el.dataset.selectedId&&!list.some(x=>x.id===el.dataset.selectedId)){
+      delete el.dataset.selectedId;
+      el.textContent=defText;
     }
   };
+  check('gptPromptPresetLabel','gpt_prompt','— 选择已保存的 GPT 提示词方案 —');
+  check('naiArtistPresetLabel','artist','— 选择已保存的画师串方案（不读例图） —');
+  check('gptPosePresetLabel','pose','— 选择已保存的姿势方案（不读例图） —');
+  check('naiPosePresetLabel','pose','— 选择已保存的姿势方案（不读例图） —');
 }
-bindPresetSelect('gptPromptPreset','gpt_prompt','prompt','gptNegative');
-bindPresetSelect('naiPositivePreset','novel_prompt','naiPositive','negative');
-bindPresetSelect('naiArtistPreset','artist','naiArtist');
-bindPresetSelect('gptPosePreset','pose','gptPose');
-bindPresetSelect('naiPosePreset','pose','naiPose');
-$('personaLibSelect').onchange=()=>{
-  const id=$('personaLibSelect').value;
-  if(!id)return;
-  const item=(state.library.persona||[]).find(x=>x.id===id);
+
+function renderPresetPickerList(){
+  if(!_presetPickerCfg)return;
+  const list=state.library[_presetPickerCfg.libKey]||[];
+  const q=$('presetSearchInput').value.trim().toLowerCase();
+  const filtered=q?list.filter(it=>[it.name,it.author,it.keywords,it.content,it.negative].some(v=>String(v||'').toLowerCase().includes(q))):list;
+  const box=$('presetPickerList');
+  if(!list.length){
+    box.innerHTML='<div class="hint" style="text-align:center;padding:24px 8px">当前分类还没有保存的方案，请先到右上角文件夹中添加。</div>';
+    return;
+  }
+  if(!filtered.length){
+    box.innerHTML='<div class="hint" style="text-align:center;padding:24px 8px">没有找到匹配的方案。</div>';
+    return;
+  }
+  const curId=_presetPickerCfg.labelEl?.dataset.selectedId||'';
+  box.innerHTML=filtered.map(it=>{
+    const subs=[];
+    if(it.author)subs.push('作者：'+esc(it.author));
+    if(it.keywords)subs.push('关键词：'+esc(it.keywords));
+    return `<button type="button" class="model-picker-item ${it.id===curId?'active':''}" data-pick-preset="${esc(it.id)}"><span class="preset-item-main"><span class="preset-item-title">${esc(it.name||'未命名方案')}</span>${subs.length?`<span class="preset-item-sub">${subs.join(' · ')}</span>`:''}</span>${it.id===curId?'<span>✓</span>':''}</button>`;
+  }).join('');
+}
+
+function openPresetPicker(cfg){
+  _presetPickerCfg=cfg;
+  $('presetPickerTitle').textContent=cfg.title;
+  $('presetSearchInput').value='';
+  renderPresetPickerList();
+  $('presetPickerModal').classList.add('show');
+  setTimeout(()=>$('presetSearchInput').focus(),60);
+}
+
+$('closePresetPicker').onclick=()=>$('presetPickerModal').classList.remove('show');
+$('presetPickerModal').addEventListener('click',e=>{if(e.target===$('presetPickerModal'))$('presetPickerModal').classList.remove('show')});
+$('presetSearchInput').addEventListener('input',renderPresetPickerList);
+$('presetPickerList').addEventListener('click',e=>{
+  const btn=e.target.closest('[data-pick-preset]');
+  if(!btn||!_presetPickerCfg)return;
+  const id=btn.dataset.pickPreset;
+  const item=(state.library[_presetPickerCfg.libKey]||[]).find(x=>x.id===id);
   if(item){
+    _presetPickerCfg.onPick(item);
+    if(_presetPickerCfg.labelEl&&!_presetPickerCfg.noStick){
+      _presetPickerCfg.labelEl.textContent=item.name||'未命名方案';
+      _presetPickerCfg.labelEl.dataset.selectedId=item.id;
+    }
+  }
+  $('presetPickerModal').classList.remove('show');
+});
+
+$('gptPromptPresetBtn').onclick=()=>openPresetPicker({
+  title:'选择 GPT 提示词方案',
+  libKey:'gpt_prompt',
+  labelEl:$('gptPromptPresetLabel'),
+  onPick:item=>{
+    $('prompt').value=item.content||'';
+    $('gptNegative').value=item.negative||'';
+    updatePromptCount();
+    toast(`已载入方案：${item.name}`);
+  }
+});
+$('naiArtistPresetBtn').onclick=()=>openPresetPicker({
+  title:'选择画师串方案',
+  libKey:'artist',
+  labelEl:$('naiArtistPresetLabel'),
+  onPick:item=>{
+    // Load artist tags + negative prompt together; NEVER load example images.
+    $('naiArtist').value=item.content||'';
+    $('negative').value=item.negative||'';
+    updatePromptCount();
+    toast(`已载入画师串：${item.name}`);
+  }
+});
+$('gptPosePresetBtn').onclick=()=>openPresetPicker({
+  title:'选择姿势方案',
+  libKey:'pose',
+  labelEl:$('gptPosePresetLabel'),
+  onPick:item=>{
+    $('gptPose').value=item.content||'';
+    updatePromptCount();
+    toast(`已载入姿势：${item.name}`);
+  }
+});
+$('naiPosePresetBtn').onclick=()=>openPresetPicker({
+  title:'选择姿势方案',
+  libKey:'pose',
+  labelEl:$('naiPosePresetLabel'),
+  onPick:item=>{
+    $('naiPose').value=item.content||'';
+    updatePromptCount();
+    toast(`已载入姿势：${item.name}`);
+  }
+});
+$('personaLibSelectBtn').onclick=()=>openPresetPicker({
+  title:'选择人设方案',
+  libKey:'persona',
+  noStick:true,
+  onPick:item=>{
     state.personas.push({id:uid('p'),name:item.name||'未命名角色',text:item.content||'',images:Array.isArray(item.images)?item.images.slice():[],faceLock:Boolean(item.faceLock)});
     persist();
     renderPersonaCards();
     toast(`已添加人设：${item.name}`);
   }
-  $('personaLibSelect').value='';
+});
+
+function parkLibEditor(){
+  const ed=$('libEditor');
+  const home=$('libEditorHome');
+  if(ed&&home&&ed.parentNode!==home){
+    home.appendChild(ed);
+  }
+  if(ed)ed.classList.remove('inline-mode');
+}
+
+function getTabGroups(tab){
+  if(!state.libraryGroups||typeof state.libraryGroups!=='object')state.libraryGroups={};
+  if(!Array.isArray(state.libraryGroups[tab]))state.libraryGroups[tab]=[];
+  return state.libraryGroups[tab];
+}
+
+function syncLibGroupSelect(selectedId){
+  const sel=$('libItemGroup');
+  if(!sel)return;
+  const groups=getTabGroups(activeLibTab);
+  const valid=selectedId&&groups.some(g=>g.id===selectedId)?selectedId:'';
+  sel.innerHTML='<option value="">默认分组</option>'+groups.map(g=>`<option value="${esc(g.id)}" ${g.id===valid?'selected':''}>${esc(g.name)}</option>`).join('');
+  sel.value=valid;
+}
+
+function renderGroupBar(items){
+  const groups=getTabGroups(activeLibTab);
+  const validIds=new Set(groups.map(g=>g.id));
+  let cur=activeGroupByTab[activeLibTab]||'__all__';
+  if(cur!=='__all__'&&cur!=='__ungrouped__'&&!validIds.has(cur)){
+    cur='__all__';
+    activeGroupByTab[activeLibTab]=cur;
+  }
+  const counts={};
+  let ungrouped=0;
+  items.forEach(it=>{
+    const gid=it.groupId&&validIds.has(it.groupId)?it.groupId:'';
+    if(!gid)ungrouped++;
+    else counts[gid]=(counts[gid]||0)+1;
+  });
+  let html=`<button type="button" class="group-chip ${cur==='__all__'?'active':''}" data-lib-group="__all__">全部<span class="grp-count">${items.length}</span></button>`;
+  html+=`<button type="button" class="group-chip ${cur==='__ungrouped__'?'active':''}" data-lib-group="__ungrouped__">默认分组<span class="grp-count">${ungrouped}</span></button>`;
+  groups.forEach(g=>{
+    html+=`<button type="button" class="group-chip ${cur===g.id?'active':''}" data-lib-group="${esc(g.id)}" data-custom-group="1">${esc(g.name)}<span class="grp-count">${counts[g.id]||0}</span></button>`;
+  });
+  html+=`<button type="button" class="group-chip-add" id="libAddGroupBtn">＋ 分组</button>`;
+  $('libGroupBar').innerHTML=html;
+}
+
+function openGroupModal(mode,groupId=''){
+  groupModalMode=mode;
+  groupModalTargetId=groupId;
+  const groups=getTabGroups(activeLibTab);
+  const existing=groupId?groups.find(g=>g.id===groupId):null;
+  $('groupModalTitle').textContent=mode==='rename'?'重命名分组':'新建分组';
+  $('groupModalInput').value=mode==='rename'?(existing?.name||''):'';
+  $('groupModal').classList.add('show');
+  setTimeout(()=>$('groupModalInput').focus(),60);
+}
+$('groupModalCancel').onclick=()=>$('groupModal').classList.remove('show');
+$('groupModal').addEventListener('click',e=>{if(e.target===$('groupModal'))$('groupModal').classList.remove('show')});
+function submitGroupModal(){
+  const name=$('groupModalInput').value.trim();
+  if(!name){toast('请输入分组名称');return}
+  const groups=getTabGroups(activeLibTab);
+  if(groupModalMode==='rename'){
+    const g=groups.find(x=>x.id===groupModalTargetId);
+    if(g)g.name=name;
+    toast(`已重命名为“${name}”`);
+  }else{
+    const id=uid('grp');
+    groups.push({id,name});
+    activeGroupByTab[activeLibTab]=id;
+    toast(`已创建分组“${name}”`);
+  }
+  $('groupModal').classList.remove('show');
+  persist();
+  renderLibraryView();
+}
+$('groupModalOk').onclick=submitGroupModal;
+$('groupModalInput').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();submitGroupModal();}});
+
+let _grpActionTargetId='';
+let _grpPressTimer=null;
+let _grpPressStartX=0;
+let _grpPressStartY=0;
+let _grpLongPressed=false;
+
+function openGroupActionModal(groupId){
+  const groups=getTabGroups(activeLibTab);
+  const g=groups.find(x=>x.id===groupId);
+  if(!g)return;
+  _grpActionTargetId=groupId;
+  $('groupActionTitle').textContent=`分组：${g.name}`;
+  $('groupActionModal').classList.add('show');
+}
+$('groupActionCancel').onclick=()=>$('groupActionModal').classList.remove('show');
+$('groupActionModal').addEventListener('click',e=>{if(e.target===$('groupActionModal'))$('groupActionModal').classList.remove('show')});
+$('groupActionRenameBtn').onclick=()=>{
+  const id=_grpActionTargetId;
+  $('groupActionModal').classList.remove('show');
+  if(id)openGroupModal('rename',id);
+};
+$('groupActionDeleteBtn').onclick=()=>{
+  const id=_grpActionTargetId;
+  const groups=getTabGroups(activeLibTab);
+  const g=groups.find(x=>x.id===id);
+  $('groupActionModal').classList.remove('show');
+  if(!g)return;
+  const items=activeLibTab==='history'?(state.history||[]):(state.library[activeLibTab]||[]);
+  const itemCount=items.filter(it=>it.groupId===id).length;
+  $('deleteGroupTitle').textContent=`删除分组“${g.name}”`;
+  $('deleteGroupMsg').textContent=itemCount?`该分组内共有 ${itemCount} 项内容。请选择删除方式：`:'该分组目前为空，确定删除吗？';
+  $('deleteGroupWithItems').checked=false;
+  $('deleteGroupModal').classList.add('show');
 };
 
+$('deleteGroupCancel').onclick=()=>$('deleteGroupModal').classList.remove('show');
+$('deleteGroupModal').addEventListener('click',e=>{if(e.target===$('deleteGroupModal'))$('deleteGroupModal').classList.remove('show')});
+$('deleteGroupOk').onclick=()=>{
+  const id=_grpActionTargetId;
+  const withItems=$('deleteGroupWithItems').checked;
+  const groups=getTabGroups(activeLibTab);
+  const g=groups.find(x=>x.id===id);
+  $('deleteGroupModal').classList.remove('show');
+  if(!g)return;
+  state.libraryGroups[activeLibTab]=groups.filter(x=>x.id!==id);
+  if(activeLibTab==='history'){
+    if(withItems){
+      state.history=(state.history||[]).filter(it=>it.groupId!==id);
+    }else{
+      (state.history||[]).forEach(it=>{if(it.groupId===id)it.groupId='';});
+    }
+    histSelected.clear();
+  }else{
+    const list=state.library[activeLibTab]||[];
+    if(withItems){
+      state.library[activeLibTab]=list.filter(it=>it.groupId!==id);
+      if(editingLibId&&!state.library[activeLibTab].some(it=>it.id===editingLibId)){
+        parkLibEditor();$('libEditor').classList.add('hidden');editingLibId=null;
+      }
+      syncPresetDropdowns();
+    }else{
+      list.forEach(it=>{if(it.groupId===id)it.groupId='';});
+    }
+  }
+  if(activeGroupByTab[activeLibTab]===id)activeGroupByTab[activeLibTab]='__all__';
+  persist();
+  renderLibraryView();
+  toast(withItems?`已删除分组“${g.name}”及其中文件`:`已删除分组“${g.name}”，文件已移至默认分组`);
+};
+
+function clearGrpPress(){
+  if(_grpPressTimer){clearTimeout(_grpPressTimer);_grpPressTimer=null;}
+}
+
+$('libGroupBar').addEventListener('pointerdown',e=>{
+  const chip=e.target.closest('[data-custom-group="1"]');
+  if(!chip)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  _grpLongPressed=false;
+  _grpPressStartX=e.clientX;
+  _grpPressStartY=e.clientY;
+  clearGrpPress();
+  const gid=chip.dataset.libGroup;
+  _grpPressTimer=setTimeout(()=>{
+    _grpLongPressed=true;
+    _grpPressTimer=null;
+    if(navigator.vibrate)try{navigator.vibrate(15);}catch(_){}
+    openGroupActionModal(gid);
+  },500);
+});
+$('libGroupBar').addEventListener('pointermove',e=>{
+  if(!_grpPressTimer)return;
+  if(Math.abs(e.clientX-_grpPressStartX)>8||Math.abs(e.clientY-_grpPressStartY)>8){
+    clearGrpPress();
+  }
+});
+$('libGroupBar').addEventListener('pointerup',clearGrpPress);
+$('libGroupBar').addEventListener('pointercancel',clearGrpPress);
+$('libGroupBar').addEventListener('contextmenu',e=>{
+  const chip=e.target.closest('[data-custom-group="1"]');
+  if(!chip)return;
+  e.preventDefault();
+  clearGrpPress();
+  openGroupActionModal(chip.dataset.libGroup);
+});
+
+$('libGroupBar').addEventListener('click',e=>{
+  if(_grpLongPressed){_grpLongPressed=false;e.preventDefault();return;}
+  if(e.target.closest('#libAddGroupBtn')){
+    openGroupModal('create');
+    return;
+  }
+  const chip=e.target.closest('[data-lib-group]');
+  if(!chip)return;
+  const gid=chip.dataset.libGroup;
+  activeGroupByTab[activeLibTab]=gid;
+  parkLibEditor();
+  $('libEditor').classList.add('hidden');
+  editingLibId=null;
+  editingPoseImages=[];
+  histSelected.clear();
+  renderLibraryView();
+  chip.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
+});
+
+$('libSearchInput').addEventListener('input',()=>{
+  if(editingLibId){
+    parkLibEditor();
+    $('libEditor').classList.add('hidden');
+    editingLibId=null;
+    editingPoseImages=[];
+  }
+  renderLibraryView();
+});
+
 function renderLibraryView(){
+  parkLibEditor();
   updateLibCounts();
   document.querySelectorAll('.binder-tab').forEach(btn=>btn.classList.toggle('active',btn.dataset.lib===activeLibTab));
   const meta=libMeta[activeLibTab];
@@ -2048,10 +2649,11 @@ function renderLibraryView(){
   $('libContentLabel').textContent=meta.label;
   $('libItemContent').placeholder=meta.placeholder;
   const isHistoryTab=activeLibTab==='history';
-  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt';
+  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist';
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   $('libImportBtn').classList.toggle('hidden',isHistoryTab);
   $('libNewBtn').classList.toggle('hidden',isHistoryTab);
+  $('libSearchRow').classList.toggle('hidden',isHistoryTab);
   $('histBatchToggleBtn').classList.toggle('hidden',!isHistoryTab);
   $('histBatchBar').classList.toggle('hidden',!(isHistoryTab&&histBatchMode));
   $('libNegativeField').classList.toggle('hidden',!isPromptPair);
@@ -2059,21 +2661,43 @@ function renderLibraryView(){
   $('libPersonaFileField').classList.toggle('hidden',activeLibTab!=='persona');
   const refSpan=$('libPoseImagesField').querySelector('label span');
   if(refSpan)refSpan.textContent=activeLibTab==='persona'?'可多选上传，选择人设方案时会一并读入':'可多选上传，选择方案时不会一起读取';
+
+  const groups=getTabGroups(activeLibTab);
+  const validGroupIds=new Set(groups.map(g=>g.id));
+  const groupNameMap=Object.fromEntries(groups.map(g=>[g.id,g.name]));
+
   if(isHistoryTab){
     $('libEditor').classList.add('hidden');
-    const hist=state.history||[];
+    const allHist=state.history||[];
+    renderGroupBar(allHist);
+    const activeGrp=activeGroupByTab.history||'__all__';
+    const histBatchGrpSel=$('histBatchGroupSelect');
+    const histBatchMoveBtn=$('histBatchMoveBtn');
+    const showMove=groups.length>0;
+    histBatchGrpSel.classList.toggle('hidden',!showMove);
+    histBatchMoveBtn.classList.toggle('hidden',!showMove);
+    if(showMove){
+      histBatchGrpSel.innerHTML='<option value="">默认分组</option>'+groups.map(g=>`<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('');
+    }
     $('histBatchToggleBtn').textContent=histBatchMode?'退出管理':'批量管理';
     $('histSelectedCount').textContent=`已选 ${histSelected.size} 张`;
     $('histBatchDeleteBtn').disabled=histSelected.size===0;
-    if(!hist.length){
-      $('libList').innerHTML='<div class="hint" style="padding:36px 4px;text-align:center">暂无历史生图记录，去工作台生成一张吧。</div>';
+    histBatchMoveBtn.disabled=histSelected.size===0;
+    const filteredHist=allHist.map((h,idx)=>({h,idx})).filter(({h})=>{
+      const gid=h.groupId&&validGroupIds.has(h.groupId)?h.groupId:'';
+      if(activeGrp==='__ungrouped__')return !gid;
+      if(activeGrp!=='__all__')return gid===activeGrp;
+      return true;
+    });
+    if(!filteredHist.length){
+      $('libList').innerHTML=`<div class="hint" style="padding:36px 4px;text-align:center">${allHist.length?'当前分组下暂无图片。':'暂无历史生图记录，去工作台生成一张吧。'}</div>`;
       return;
     }
-    $('libList').innerHTML='<div class="hist-lib-grid">'+hist.map((h,i)=>{
-      const picked=histSelected.has(i);
-      return `<div class="hist-lib-item ${picked?'picked':''}" data-hist-idx="${i}">
-        <img src="${h.url}" data-hist-tap="${i}" alt="历史生图">
-        ${histBatchMode?`<span class="hist-lib-check">${picked?'✓':''}</span>`:`<button type="button" class="hist-lib-del" data-hist-del="${i}" aria-label="删除">×</button>`}
+    $('libList').innerHTML='<div class="hist-lib-grid">'+filteredHist.map(({h,idx})=>{
+      const picked=histSelected.has(idx);
+      return `<div class="hist-lib-item ${picked?'picked':''}" data-hist-idx="${idx}">
+        <img src="${h.url}" data-hist-tap="${idx}" alt="历史生图">
+        ${histBatchMode?`<span class="hist-lib-check">${picked?'✓':''}</span>`:`<button type="button" class="hist-lib-del" data-hist-del="${idx}" aria-label="删除">×</button>`}
         <span class="hist-lib-tag">${esc((h.tab||'IMG').toUpperCase())}</span>
       </div>`;
     }).join('')+'</div>';
@@ -2081,13 +2705,42 @@ function renderLibraryView(){
   }
 
   const fullList=state.library[activeLibTab]||[];
-  const list=editingLibId?fullList.filter(it=>it.id!==editingLibId):fullList;
+  renderGroupBar(fullList);
+  const activeGrp=activeGroupByTab[activeLibTab]||'__all__';
+  const q=($('libSearchInput')?.value||'').trim().toLowerCase();
+  const list=fullList.filter(it=>{
+    const gid=it.groupId&&validGroupIds.has(it.groupId)?it.groupId:'';
+    if(activeGrp==='__ungrouped__'&&gid)return false;
+    if(activeGrp!=='__all__'&&activeGrp!=='__ungrouped__'&&gid!==activeGrp)return false;
+    if(q){
+      const hit=[it.name,it.author,it.keywords,it.content,it.negative].some(v=>String(v||'').toLowerCase().includes(q));
+      if(!hit)return false;
+    }
+    return true;
+  });
+
   if(!list.length){
-    $('libList').innerHTML=editingLibId?'':'<div class="hint" style="padding:24px 4px;text-align:center">暂无已保存的方案，点击右上角“＋ 新增”开始创建。</div>';
+    $('libList').innerHTML=`<div class="hint" style="padding:24px 4px;text-align:center">${q?'没有找到匹配的方案，试试其他作者或关键词。':(fullList.length?'当前分组暂无方案，可点击右上角“＋ 新增”或编辑其他方案移入此分组。':'暂无已保存的方案，点击右上角“＋ 新增”开始创建。')}</div>`;
     return;
   }
-  $('libList').innerHTML=list.map(it=>`
-    <div class="lib-item">
+
+  $('libList').innerHTML=list.map(it=>{
+    if(editingLibId&&it.id===editingLibId){
+      return `<div data-inline-editor-slot="${esc(it.id)}"></div>`;
+    }
+    const metaPills=[];
+    const gid=it.groupId&&validGroupIds.has(it.groupId)?it.groupId:'';
+    if(activeGrp==='__all__'&&gid&&groupNameMap[gid]){
+      metaPills.push(`<span class="lib-meta-pill grp">${esc(groupNameMap[gid])}</span>`);
+    }
+    if(it.author){
+      metaPills.push(`<span class="lib-meta-pill">作者：${esc(it.author)}</span>`);
+    }
+    if(it.keywords){
+      metaPills.push(`<span class="lib-meta-pill">关键词：${esc(it.keywords)}</span>`);
+    }
+    return `
+    <div class="lib-item" data-lib-item="${esc(it.id)}">
       <div class="lib-item-head">
         <div class="lib-item-title">${esc(it.name||'未命名方案')}${activeLibTab==='persona'&&it.faceLock?'<span class="facelock-badge">锁脸</span>':''}</div>
         <div class="actions">
@@ -2095,22 +2748,36 @@ function renderLibraryView(){
           <button type="button" class="danger btn-sm" data-lib-del="${esc(it.id)}">删除</button>
         </div>
       </div>
+      ${metaPills.length?`<div class="lib-item-meta">${metaPills.join('')}</div>`:''}
       <div class="lib-item-preview">${isPromptPair?'正：':''}${esc(it.content||'（无正面内容）')}</div>
       ${isPromptPair&&it.negative?`<div class="lib-item-preview" style="color:#888;margin-top:3px">反：${esc(it.negative)}</div>`:''}
       ${hasRefImages&&Array.isArray(it.images)&&it.images.length?`<div class="lib-mini-thumbs">${it.images.map(src=>`<img src="${src}" data-zoom="${src}" alt="参考例图">`).join('')}</div>`:''}
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
+
+  if(editingLibId){
+    const slot=$('libList').querySelector(`[data-inline-editor-slot="${CSS.escape(editingLibId)}"]`);
+    if(slot){
+      const ed=$('libEditor');
+      ed.classList.add('inline-mode');
+      ed.classList.remove('hidden');
+      slot.appendChild(ed);
+    }
+  }
 }
 
 $('binderTabs').addEventListener('click',e=>{
   const btn=e.target.closest('.binder-tab');
   if(!btn)return;
   activeLibTab=btn.dataset.lib;
+  parkLibEditor();
   $('libEditor').classList.add('hidden');
   editingLibId=null;
   editingPoseImages=[];
+  $('libSearchInput').value='';
   if(activeLibTab!=='history'){histBatchMode=false;histSelected.clear();}
   renderLibraryView();
+  btn.scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'});
 });
 
 function renderPoseImgGrid(){
@@ -2123,18 +2790,32 @@ function renderPoseImgGrid(){
 }
 
 $('libNewBtn').onclick=()=>{
+  parkLibEditor();
   editingLibId=null;
   editingPoseImages=[];
   $('libItemName').value='';
+  $('libItemAuthor').value='';
+  $('libItemKeywords').value='';
   $('libItemContent').value='';
   $('libItemNegative').value='';
   $('libPersonaFaceLock').checked=false;
+  const activeGrp=activeGroupByTab[activeLibTab]||'__all__';
+  syncLibGroupSelect((activeGrp!=='__all__'&&activeGrp!=='__ungrouped__')?activeGrp:'');
   renderPoseImgGrid();
-  $('libEditor').classList.remove('hidden');
   renderLibraryView();
-  $('libItemName').focus();
+  $('libEditor').classList.remove('inline-mode');
+  $('libEditor').classList.remove('hidden');
+  $('libItemName').focus({preventScroll:true});
 };
-$('libCancelBtn').onclick=()=>{$('libEditor').classList.add('hidden');editingLibId=null;editingPoseImages=[];renderLibraryView()};
+$('libCancelBtn').onclick=()=>{
+  const savedScroll=window.scrollY;
+  parkLibEditor();
+  $('libEditor').classList.add('hidden');
+  editingLibId=null;
+  editingPoseImages=[];
+  renderLibraryView();
+  window.scrollTo({top:savedScroll,behavior:'instant'});
+};
 
 $('libImportBtn').onclick=()=>$('libImportFile').click();
 $('libImportFile').onchange=async e=>{
@@ -2147,6 +2828,17 @@ $('libImportFile').onchange=async e=>{
     try{
       if(ext==='json'){
         const data=JSON.parse(await f.text());
+        if(data?.libraryGroups&&typeof data.libraryGroups==='object'){
+          allLibTabKeys.forEach(k=>{
+            const srcGrps=data.libraryGroups[k];
+            if(!Array.isArray(srcGrps))return;
+            const dst=getTabGroups(k);
+            const gIds=new Set(dst.map(g=>g.id));
+            srcGrps.forEach(g=>{
+              if(g&&g.id&&g.name&&!gIds.has(g.id)){dst.push({id:String(g.id),name:String(g.name)});gIds.add(g.id);}
+            });
+          });
+        }
         const srcLib=data?.library&&typeof data.library==='object'?data.library:(data?.gpt_prompt||data?.novel_prompt||data?.artist||data?.pose||data?.persona?data:null);
         if(srcLib){
           keys.forEach(k=>{
@@ -2157,8 +2849,8 @@ $('libImportFile').onchange=async e=>{
             arr.forEach(it=>{
               if(!it||typeof it!=='object')return;
               const id=it.id&&!existingIds.has(it.id)?it.id:uid('lib');
-              const item={id,name:String(it.name||'未命名方案'),content:String(it.content||'')};
-              if(k==='gpt_prompt'||k==='novel_prompt')item.negative=String(it.negative||'');
+              const item={id,name:String(it.name||'未命名方案'),content:String(it.content||''),author:String(it.author||''),keywords:String(it.keywords||''),groupId:String(it.groupId||'')};
+              if(k==='gpt_prompt'||k==='novel_prompt'||k==='artist')item.negative=String(it.negative||'');
               if(k==='pose'||k==='artist'||k==='persona')item.images=Array.isArray(it.images)?it.images.slice():[];
               if(k==='persona')item.faceLock=Boolean(it.faceLock);
               target.unshift(item);
@@ -2170,8 +2862,8 @@ $('libImportFile').onchange=async e=>{
           const target=state.library[activeLibTab];
           data.forEach(it=>{
             if(!it||typeof it!=='object')return;
-            const item={id:uid('lib'),name:String(it.name||'未命名方案'),content:String(it.content||'')};
-            if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt')item.negative=String(it.negative||'');
+            const item={id:uid('lib'),name:String(it.name||'未命名方案'),content:String(it.content||''),author:String(it.author||''),keywords:String(it.keywords||''),groupId:String(it.groupId||'')};
+            if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative=String(it.negative||'');
             if(activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona')item.images=Array.isArray(it.images)?it.images.slice():[];
             if(activeLibTab==='persona')item.faceLock=Boolean(it.faceLock);
             target.unshift(item);
@@ -2179,8 +2871,8 @@ $('libImportFile').onchange=async e=>{
           });
         }else if(data&&typeof data==='object'){
           const target=state.library[activeLibTab];
-          const item={id:uid('lib'),name:String(data.name||f.name.replace(/\.[^.]+$/,'')),content:String(data.content||data.prompt||JSON.stringify(data,null,2))};
-          if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt')item.negative=String(data.negative||'');
+          const item={id:uid('lib'),name:String(data.name||f.name.replace(/\.[^.]+$/,'')),content:String(data.content||data.prompt||JSON.stringify(data,null,2)),author:String(data.author||''),keywords:String(data.keywords||''),groupId:String(data.groupId||'')};
+          if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative=String(data.negative||'');
           if(activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona')item.images=Array.isArray(data.images)?data.images.slice():[];
           if(activeLibTab==='persona')item.faceLock=Boolean(data.faceLock);
           target.unshift(item);
@@ -2189,7 +2881,7 @@ $('libImportFile').onchange=async e=>{
       }else if(['docx','txt','md','text'].includes(ext)){
         const text=await extractPersonaFile(f);
         const item={id:uid('lib'),name:f.name.replace(/\.[^.]+$/,''),content:text};
-        if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt')item.negative='';
+        if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative='';
         if(activeLibTab==='pose'||activeLibTab==='artist')item.images=[];
         state.library[activeLibTab].unshift(item);
         added++;
@@ -2210,24 +2902,32 @@ $('libImportFile').onchange=async e=>{
 
 $('libSaveBtn').onclick=()=>{
   const name=$('libItemName').value.trim();
+  const author=$('libItemAuthor').value.trim();
+  const keywords=$('libItemKeywords').value.trim();
+  const groupId=$('libItemGroup').value||'';
   const content=$('libItemContent').value.trim();
-  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt';
+  const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist';
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   const negative=isPromptPair?$('libItemNegative').value.trim():'';
   if(!name){toast('请填写方案名称');return}
   if(!content&&!negative&&(!hasRefImages||!editingPoseImages.length)){toast('请填写内容');return}
+  const savedScroll=window.scrollY;
+  const wasEditId=editingLibId;
   const list=state.library[activeLibTab];
   if(editingLibId){
     const item=list.find(x=>x.id===editingLibId);
     if(item){
       item.name=name;
+      item.author=author;
+      item.keywords=keywords;
+      item.groupId=groupId;
       item.content=content;
       if(isPromptPair)item.negative=negative;
       if(hasRefImages)item.images=editingPoseImages.slice();
       if(activeLibTab==='persona')item.faceLock=$('libPersonaFaceLock').checked;
     }
   }else{
-    const newItem={id:uid('lib'),name,content};
+    const newItem={id:uid('lib'),name,author,keywords,groupId,content};
     if(isPromptPair)newItem.negative=negative;
     if(hasRefImages)newItem.images=editingPoseImages.slice();
     if(activeLibTab==='persona')newItem.faceLock=$('libPersonaFaceLock').checked;
@@ -2235,10 +2935,14 @@ $('libSaveBtn').onclick=()=>{
   }
   persist();
   syncPresetDropdowns();
+  parkLibEditor();
   $('libEditor').classList.add('hidden');
   editingLibId=null;
   editingPoseImages=[];
   renderLibraryView();
+  if(wasEditId){
+    window.scrollTo({top:savedScroll,behavior:'instant'});
+  }
   toast('方案已保存');
 };
 
@@ -2253,20 +2957,52 @@ $('histBatchCancelBtn').onclick=()=>{
   renderLibraryView();
 };
 $('histSelectAllBtn').onclick=()=>{
-  const len=(state.history||[]).length;
-  if(histSelected.size===len)histSelected.clear();
-  else for(let i=0;i<len;i++)histSelected.add(i);
+  const grid=$('libList').querySelector('.hist-lib-grid');
+  const visibleIdxs=grid?[...grid.querySelectorAll('.hist-lib-item')].map(el=>Number(el.dataset.histIdx)):[];
+  const allPicked=visibleIdxs.length>0&&visibleIdxs.every(i=>histSelected.has(i));
+  if(allPicked)visibleIdxs.forEach(i=>histSelected.delete(i));
+  else visibleIdxs.forEach(i=>histSelected.add(i));
   renderLibraryView();
 };
+$('histBatchMoveBtn').onclick=()=>{
+  if(!histSelected.size)return;
+  const targetGid=$('histBatchGroupSelect').value||'';
+  let moved=0;
+  histSelected.forEach(idx=>{
+    if(state.history[idx]){state.history[idx].groupId=targetGid;moved++;}
+  });
+  histSelected.clear();
+  persist();
+  renderLibraryView();
+  const gName=targetGid?(getTabGroups('history').find(g=>g.id===targetGid)?.name||'分组'):'默认分组';
+  toast(`已将 ${moved} 张图片移至“${gName}”`);
+};
+function reindexHistGrid(){
+  const grid=$('libList').querySelector('.hist-lib-grid');
+  if(!grid)return;
+  const items=grid.querySelectorAll('.hist-lib-item');
+  if(!items.length){
+    $('libList').innerHTML='<div class="hint" style="padding:36px 4px;text-align:center">暂无历史生图记录，去工作台生成一张吧。</div>';
+    if(histBatchMode){histBatchMode=false;$('histBatchToggleBtn').textContent='批量管理';$('histBatchBar').classList.add('hidden');}
+    return;
+  }
+  items.forEach((el,i)=>{
+    el.dataset.histIdx=String(i);
+    const img=el.querySelector('img');
+    if(img)img.dataset.histTap=String(i);
+    const delBtn=el.querySelector('.hist-lib-del');
+    if(delBtn)delBtn.dataset.histDel=String(i);
+  });
+}
+
 $('histBatchDeleteBtn').onclick=()=>{
   if(!histSelected.size)return;
   const count=histSelected.size;
+  const toDelete=new Set(histSelected);
   askConfirm('批量删除历史生图',`确定删除选中的 ${count} 张图片吗？删除后无法恢复。`,()=>{
-    state.history=(state.history||[]).filter((_,i)=>!histSelected.has(i));
+    state.history=(state.history||[]).filter((_,i)=>!toDelete.has(i));
     histSelected.clear();
-    if(!state.history.length)histBatchMode=false;
     persist();
-    renderHistory();
     renderLibraryView();
     toast(`已删除 ${count} 张历史图片`);
   });
@@ -2277,22 +3013,36 @@ $('libList').addEventListener('click',e=>{
     const del=e.target.dataset.histDel;
     if(del!==undefined){
       const idx=Number(del);
-      askConfirm('删除历史生图','确定删除这张历史图片吗？',()=>{
-        state.history.splice(idx,1);
-        persist();
-        renderHistory();
+      const card=e.target.closest('.hist-lib-item');
+      const savedScroll=window.scrollY;
+      state.history.splice(idx,1);
+      persist();
+      updateLibCounts();
+      if(card&&(activeGroupByTab.history||'__all__')==='__all__'){
+        card.classList.add('removing');
+        setTimeout(()=>{card.remove();reindexHistGrid();},120);
+      }else{
         renderLibraryView();
-        toast('已删除');
-      });
+        window.scrollTo({top:savedScroll,behavior:'instant'});
+      }
       return;
     }
     const tap=e.target.dataset.histTap;
     if(tap!==undefined){
       const idx=Number(tap);
       if(histBatchMode){
+        const card=e.target.closest('.hist-lib-item');
         if(histSelected.has(idx))histSelected.delete(idx);
         else histSelected.add(idx);
-        renderLibraryView();
+        if(card){
+          const picked=histSelected.has(idx);
+          card.classList.toggle('picked',picked);
+          const ck=card.querySelector('.hist-lib-check');
+          if(ck)ck.textContent=picked?'✓':'';
+        }
+        $('histSelectedCount').textContent=`已选 ${histSelected.size} 张`;
+        $('histBatchDeleteBtn').disabled=histSelected.size===0;
+        $('histBatchMoveBtn').disabled=histSelected.size===0;
       }else{
         const h=state.history[idx];
         if(h){$('lightboxImg').src=h.url;$('lightboxModal').classList.add('show');}
@@ -2307,16 +3057,19 @@ $('libList').addEventListener('click',e=>{
   if(editId){
     const item=(state.library[activeLibTab]||[]).find(x=>x.id===editId);
     if(!item)return;
+    const savedScroll=window.scrollY;
     editingLibId=item.id;
     $('libItemName').value=item.name||'';
+    $('libItemAuthor').value=item.author||'';
+    $('libItemKeywords').value=item.keywords||'';
+    syncLibGroupSelect(item.groupId||'');
     $('libItemContent').value=item.content||'';
     $('libItemNegative').value=item.negative||'';
     $('libPersonaFaceLock').checked=Boolean(item.faceLock);
     editingPoseImages=Array.isArray(item.images)?item.images.slice():[];
     renderPoseImgGrid();
-    $('libEditor').classList.remove('hidden');
     renderLibraryView();
-    $('libItemName').focus();
+    window.scrollTo({top:savedScroll,behavior:'instant'});
     return;
   }
   const delId=e.target.dataset.libDel;
@@ -2325,10 +3078,13 @@ $('libList').addEventListener('click',e=>{
     const item=list.find(x=>x.id===delId);
     if(!item)return;
     askConfirm('删除方案',`确定删除“${item.name}”吗？`,()=>{
+      const savedScroll=window.scrollY;
       state.library[activeLibTab]=list.filter(x=>x.id!==delId);
+      if(editingLibId===delId){parkLibEditor();$('libEditor').classList.add('hidden');editingLibId=null;}
       persist();
       syncPresetDropdowns();
       renderLibraryView();
+      window.scrollTo({top:savedScroll,behavior:'instant'});
       toast('方案已删除');
     });
   }
@@ -2527,26 +3283,42 @@ $('personaFile').onchange=async e=>{
 };
 
 /* Prompt Composition */
+function cleanNovelTags(raw){
+  return String(raw||'')
+    .replace(/\r?\n+/g,', ')
+    .replace(/\s*,\s*/g,', ')
+    .replace(/,+/g,', ')
+    .replace(/^,\s*|,\s*$/g,'')
+    .trim();
+}
 function composedPrompt(){
   const dir=$('rerollDirection')?.value.trim()||'';
   const activePersonas=(state.personas||[]).filter(p=>p.text?.trim()||(Array.isArray(p.images)&&p.images.length)||p.faceLock);
-  const personas=activePersonas.filter(p=>p.text?.trim()).map((p,i)=>`Character ${i+1} (${p.name||'角色'+(i+1)}${p.faceLock?', FACE LOCK ENABLED':''}): ${p.text.trim()}`);
-  const faceLockList=activePersonas.filter(p=>p.faceLock).map((p,i)=>p.name||('角色'+(i+1)));
-  const faceLockBlock=faceLockList.length?`\n\nCRITICAL IDENTITY / FACE-LOCK: Preserve only the underlying facial identity and bone structure (face shape, jawline, eye shape and spacing, nose bridge, lip shape, brows, and unique markings) for ${faceLockList.join(', ')}. Do NOT copy, freeze, or repeat the facial expression, gaze direction, eyebrow tension, or mouth pose from the reference image. Dynamically render the facial expression, emotion, gaze, and head angle requested in the prompt while keeping them unmistakably the same person.` :'';
-  const personaBlock=(personas.length?'\n\nCharacter references (keep each character visually distinct):\n'+personas.join('\n\n'):'')+faceLockBlock;
 
   if(state.tab==='gpt'){
+    const personas=activePersonas.filter(p=>p.text?.trim()).map((p,i)=>`Character ${i+1} (${p.name||'角色'+(i+1)}${p.faceLock?', FACE LOCK ENABLED':''}): ${p.text.trim()}`);
+    const faceLockList=activePersonas.filter(p=>p.faceLock).map((p,i)=>p.name||('角色'+(i+1)));
+    const faceLockBlock=faceLockList.length?`\n\nCRITICAL IDENTITY / FACE-LOCK: Preserve only the underlying facial identity and bone structure (face shape, jawline, eye shape and spacing, nose bridge, lip shape, brows, and unique markings) for ${faceLockList.join(', ')}. Do NOT copy, freeze, or repeat the facial expression, gaze direction, eyebrow tension, or mouth pose from the reference image. Dynamically render the facial expression, emotion, gaze, and head angle requested in the prompt while keeping them unmistakably the same person.` :'';
+    const personaBlock=(personas.length?'\n\nCharacter references (keep each character visually distinct):\n'+personas.join('\n\n'):'')+faceLockBlock;
     const pos=$('prompt').value.trim();
     const pose=$('gptPose').value.trim();
     const neg=$('gptNegative').value.trim();
     return pos+(pose?'\n\nPose / Action: '+pose:'')+personaBlock+(neg?'\n\nPlease avoid or exclude the following elements: '+neg:'')+(dir?'\n\nFor this variation, make the following changes while preserving the rest: '+dir:'');
   }
-  const parts=[$('naiArtist').value.trim(),$('naiPositive').value.trim(),$('naiPose').value.trim()].filter(Boolean);
-  if(personaBlock)parts.push(personaBlock);
-  if(dir)parts.push(dir);
+
+  // NovelAI mode: clean comma-separated tags only (pose first for higher weight -> character -> artist)
+  // Do NOT inject English prose essays or "Do NOT..." face-lock sentences (NovelAI reads them as positive tokens!)
+  const poseTags=cleanNovelTags($('naiPose').value);
+  const artistTags=cleanNovelTags($('naiArtist').value);
+  const charTags=activePersonas.map(p=>cleanNovelTags(p.text)).filter(Boolean);
+  const parts=[];
+  if(poseTags)parts.push(poseTags);
+  if(charTags.length)parts.push(...charTags);
+  if(artistTags)parts.push(artistTags);
+  if(dir)parts.push(cleanNovelTags(dir));
   return parts.join(', ');
 }
-function updatePromptCount(){$('promptCount').textContent=composedPrompt().length+' characters'}
+function updatePromptCount(){const txt=composedPrompt();$('promptCount').textContent=txt.length+' characters';const pv=$('livePromptPreview');if(pv)pv.textContent=txt||'（当前为空）'}
 document.querySelectorAll('#main textarea').forEach(el=>el.addEventListener('input',updatePromptCount));
 
 /* Generation */
@@ -2669,7 +3441,9 @@ async function novelGenerate(){
       sm_dyn:false,cfg_rescale:0,noise_schedule:'native'
     }
   };
-  const r=await fetch(p.base||'https://image.novelai.net/ai/generate-image',{
+  let naiUrl=(p.base||'https://image.novelai.net/ai/generate-image').trim().replace(/\/+$/,'');
+  if(!/\/ai\/generate-image$/i.test(naiUrl))naiUrl+='/ai/generate-image';
+  const r=await fetch(naiUrl,{
     method:'POST',
     headers:{'Content-Type':'application/json','Authorization':'Bearer '+p.key},
     body:JSON.stringify(body)
@@ -2704,7 +3478,8 @@ async function generate(isReroll=false){
   $('rerollBtn').disabled=true;
   $('generateText').textContent='正在生成…';
   $('rerollText').textContent='正在重 Roll…';
-  $('status').textContent='正在连接图像服务，请稍候…';
+  const hasRefInNovel=state.tab==='novel'&&getActivePersonaRefImages().length>0;
+  $('status').textContent=hasRefInNovel?'提示：NovelAI 纯文字生图不支持读取参考图，本次仅发送文字提示词；如需锁脸请切到 GPT 生图。':'正在连接图像服务，请稍候…';
   $('status').className='status';
   $('stage2Status').textContent='正在重 Roll 生成新版本…';
   $('stage2Status').className='status';
@@ -2852,7 +3627,9 @@ function exportAllData(){
   const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
-  a.download='image-studio-backup.json';
+  const d=new Date();
+  const stamp=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  a.download=`Image-${stamp}.json`;
   a.click();
   setTimeout(()=>URL.revokeObjectURL(a.href),1500);
   toast('已导出全部数据');
@@ -2864,7 +3641,7 @@ $('importFile').onchange=async e=>{
   if(!f)return;
   try{
     const x=JSON.parse(await f.text());
-    state={...defaultState(),...x};
+    hydrateState(x);
     persist();
     renderHistory();
     renderPersonaCards();
