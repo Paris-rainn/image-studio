@@ -1152,8 +1152,14 @@ button{cursor:pointer}
 .mod-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
 .mod-grid label{display:flex;align-items:center;gap:7px;font-size:13px;background:#f7f7f7;border-radius:8px;padding:7px 9px}
 .mod-grid input,.facelock-row input{accent-color:#222}
-.log-item{margin-bottom:12px;font-size:13px}
-.log-item ul{margin:4px 0 0;padding-left:18px;color:#555}
+.log-day{border-top:1px solid #eee}
+.log-day:first-child{border-top:0}
+.log-day>summary,.fold .log-day>summary{display:flex;align-items:center;gap:8px;padding:11px 0;font-size:14px;font-weight:800;cursor:pointer;list-style:none}
+.log-day>summary::-webkit-details-marker{display:none}
+.log-day>summary span{font-size:11px;font-weight:500;color:#999}
+.log-day>summary:after{content:"";margin-left:auto;width:7px;height:7px;border-right:2px solid #999;border-bottom:2px solid #999;transform:rotate(45deg);transition:transform .15s}
+.log-day[open]>summary:after{transform:rotate(225deg)}
+.log-day .up-ver{font-size:13.5px;margin:8px 0 2px}
 #histViewer{position:fixed;inset:0;z-index:150;background:#111;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px calc(env(safe-area-inset-bottom,0px) + 8px)}
 .hv-img{flex:1;min-height:0;width:100%;object-fit:contain}
 .hv-panel{color:#ddd;max-width:560px;width:100%;margin:8px auto 0;flex:none}
@@ -2907,6 +2913,10 @@ function renderLibraryView(){
   const isPromptPair=activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist';
   const hasRefImages=activeLibTab==='pose'||activeLibTab==='artist'||activeLibTab==='persona';
   $('libImportBtn').classList.toggle('hidden',isHistoryTab);
+  const isPose=activeLibTab==='pose';
+  $('libImportFile').accept=(isPose?'.doc,.pdf,':'')+'.docx,.txt,.md,.text,.json,application/json';
+  $('libImportBtn').title=isPose?'导入 DOC / DOCX / PDF / TXT / JSON':'导入 DOCX / TXT / JSON';
+  $('libImportBtn').setAttribute('aria-label',$('libImportBtn').title);
   $('libNewBtn').classList.toggle('hidden',isHistoryTab);
   $('libSearchRow').classList.toggle('hidden',isHistoryTab);
   $('histBatchToggleBtn').classList.toggle('hidden',!isHistoryTab);
@@ -3150,8 +3160,9 @@ $('libImportFile').onchange=async e=>{
           target.unshift(item);
           added++;
         }
-      }else if(['docx','txt','md','text'].includes(ext)){
+      }else if(['docx','txt','md','text'].includes(ext)||(activeLibTab==='pose'&&['doc','pdf'].includes(ext))){
         const text=await extractPersonaFile(f);
+        if(!text)throw Error('没有读到文字');
         const item={id:uid('lib'),name:f.name.replace(/\.[^.]+$/,''),content:text};
         if(activeLibTab==='gpt_prompt'||activeLibTab==='novel_prompt'||activeLibTab==='artist')item.negative='';
         if(activeLibTab==='pose'||activeLibTab==='artist')item.images=[];
@@ -3432,10 +3443,67 @@ function renderPersonaCards(){
   updatePromptCount();
 }
 
+/* 旧版 Word（.doc）是二进制格式，这里只取正文文字 */
+function docText(buf){
+  const d=new DataView(buf),u8=new Uint8Array(buf);
+  const bad=()=>Error('这个 DOC 读不了，请另存为 DOCX 再导入');
+  if(buf.byteLength<512||d.getUint32(0)!==0xD0CF11E0)throw bad();
+  const ss=1<<d.getUint16(30,true),u32=o=>d.getUint32(o,true),at=n=>(n+1)*ss;
+  const fatSecs=[];
+  for(let i=0;i<109;i++)fatSecs.push(u32(76+i*4));
+  for(let s=u32(68),n=u32(72);n>0&&s<0xFFFFFFFA;n--){
+    for(let i=0;i<ss/4-1;i++)fatSecs.push(u32(at(s)+i*4));
+    s=u32(at(s)+ss-4);
+  }
+  fatSecs.length=u32(44);
+  const fat=[];
+  fatSecs.forEach(s=>{for(let i=0;i<ss/4;i++)fat.push(u32(at(s)+i*4))});
+  const join=parts=>{const out=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;parts.forEach(p=>{out.set(p,o);o+=p.length});return out};
+  const chain=(start,table,read)=>{const parts=[];for(let s=start,n=0;s<0xFFFFFFFA&&n<=table.length;s=table[s],n++)parts.push(read(s));return join(parts)};
+  const big=start=>chain(start,fat,s=>u8.subarray(at(s),at(s)+ss));
+  const dir=big(u32(48)),dv=new DataView(dir.buffer),entries={};
+  let root=null;
+  for(let o=0;o+128<=dir.length;o+=128){
+    const len=dv.getUint16(o+64,true),type=dir[o+66];
+    if(!type||len<2)continue;
+    const e={start:dv.getUint32(o+116,true),size:dv.getUint32(o+120,true)};
+    if(type===5)root=e;else entries[new TextDecoder('utf-16le').decode(dir.subarray(o,o+len-2))]=e;
+  }
+  const stream=name=>{
+    const e=entries[name];
+    if(!e)throw bad();
+    if(e.size>=u32(56))return big(e.start).subarray(0,e.size);
+    const mini=big(root.start),mf=big(u32(60)),mv=new DataView(mf.buffer),table=[];
+    for(let i=0;i+4<=mf.length;i+=4)table.push(mv.getUint32(i,true));
+    return chain(e.start,table,s=>mini.subarray(s*64,s*64+64)).subarray(0,e.size);
+  };
+  const doc=stream('WordDocument'),w=new DataView(doc.buffer,doc.byteOffset,doc.byteLength);
+  const flags=w.getUint16(10,true);
+  if(flags&0x100)throw Error('这个 DOC 有密码，读不了');
+  const tbl=stream(flags&0x200?'1Table':'0Table'),t=new DataView(tbl.buffer,tbl.byteOffset,tbl.byteLength);
+  let o=w.getUint32(0x1A2,true);
+  while(tbl[o]===1)o+=3+t.getUint16(o+1,true);
+  if(tbl[o]!==2)throw bad();
+  const n=(t.getUint32(o+1,true)-4)/12,cps=o+5,pcds=cps+(n+1)*4,total=w.getUint32(0x4C,true);
+  let text='';
+  for(let i=0;i<n;i++){
+    const from=t.getUint32(cps+i*4,true),to=Math.min(t.getUint32(cps+i*4+4,true),total);
+    if(to<=from)continue;
+    const fc=t.getUint32(pcds+i*8+2,true),small=fc&0x40000000,pos=small?(fc&0x3FFFFFFF)/2:fc;
+    text+=new TextDecoder(small?'windows-1252':'utf-16le').decode(doc.subarray(pos,pos+(to-from)*(small?1:2)));
+  }
+  return text.replace(/\x13[^\x13\x14\x15]*\x14?/g,'').replace(/[\r\x0b\x0c]/g,'\n').replace(/\x07/g,'\t').replace(/[\x00-\x08\x0e-\x1f]/g,'').trim();
+}
+
 async function extractPersonaFile(f){
   const ext=f.name.split('.').pop().toLowerCase();
   if(['txt','md','text'].includes(ext))return (await f.text()).trim();
-  if(ext==='docx'){
+  if(ext==='doc'){
+    const buf=await f.arrayBuffer();
+    /* 有些 .doc 其实是改了后缀的 docx */
+    if(new Uint8Array(buf)[0]!==0x50)return docText(buf);
+  }
+  if(ext==='docx'||ext==='doc'){
     if(!window.mammoth)throw Error('DOCX 解析组件未加载，请检查网络后刷新');
     const result=await mammoth.extractRawText({arrayBuffer:await f.arrayBuffer()});
     return result.value.trim();
@@ -3447,7 +3515,7 @@ async function extractPersonaFile(f){
     for(let n=1;n<=pdf.numPages;n++){
       const page=await pdf.getPage(n);
       const content=await page.getTextContent();
-      pages.push(content.items.map(x=>x.str).join(' '));
+      pages.push(content.items.map(x=>x.str+(x.hasEOL?'\n':'')).join(''));
     }
     return pages.join('\n').trim();
   }
@@ -4008,23 +4076,73 @@ async function idbDel(key){
     tx.onerror=()=>rej(tx.error);
   });
 }
-function makeThumb(src){
-  return new Promise(resolve=>{
-    const img=new Image();
-    if(!src.startsWith('data:'))img.crossOrigin='anonymous';
-    img.onload=()=>{
+/* 画布是否完全没画上（iOS 内存紧张时 drawImage 会静默失败，导出成 JPEG 就是纯黑） */
+function drawInto(img,w,h){
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  const x=c.getContext('2d');
+  x.drawImage(img,0,0,w,h);
+  return {c,x};
+}
+function freeCanvas(c){c.width=c.height=0}
+async function makeThumbOnce(src){
+  const img=new Image();
+  if(!src.startsWith('data:'))img.crossOrigin='anonymous';
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=src});
+  if(img.decode)await img.decode().catch(()=>{});
+  const k=Math.min(1,320/Math.max(img.width,img.height));
+  const {c,x}=drawInto(img,Math.max(1,Math.round(img.width*k)),Math.max(1,Math.round(img.height*k)));
+  try{
+    const d=x.getImageData(0,0,c.width,c.height).data;
+    let drawn=false;
+    for(let i=3;i<d.length;i+=4)if(d[i]){drawn=true;break}
+    if(!drawn)return '';
+    /* 透明图垫白底，否则 JPEG 里透明部分会变黑 */
+    x.globalCompositeOperation='destination-over';
+    x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);
+    const out=c.toDataURL('image/jpeg',0.75);
+    return out.startsWith('data:image/jpeg')?out:'';
+  }finally{freeCanvas(c)}
+}
+async function makeThumb(src){
+  for(let n=0;n<3;n++){
+    try{const t=await makeThumbOnce(src);if(t)return t}catch(e){}
+    await new Promise(r=>setTimeout(r,200*(n+1)));
+  }
+  return '';
+}
+async function isBlackThumb(src){
+  const img=new Image();
+  await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=src});
+  const {c,x}=drawInto(img,24,24);
+  const d=x.getImageData(0,0,24,24).data;
+  freeCanvas(c);
+  if(!d[3])return null;
+  for(let i=0;i<d.length;i+=4)if(d[i]>8||d[i+1]>8||d[i+2]>8)return false;
+  return true;
+}
+/* 修复以前生成坏掉的黑色缩略图：从原图重新做一张 */
+function repairThumbs(){
+  _archiveChain=_archiveChain.then(async()=>{
+    let changed=false,fixed=false;
+    for(const h of state.history.slice()){
+      if(!h.thumb||h.url||h.thumbChecked)continue;
       try{
-        const k=Math.min(1,320/Math.max(img.width,img.height));
-        const c=document.createElement('canvas');
-        c.width=Math.max(1,Math.round(img.width*k));
-        c.height=Math.max(1,Math.round(img.height*k));
-        c.getContext('2d').drawImage(img,0,0,c.width,c.height);
-        resolve(c.toDataURL('image/jpeg',0.75));
-      }catch(e){resolve('')}
-    };
-    img.onerror=()=>resolve('');
-    img.src=src;
-  });
+        const black=await isBlackThumb(h.thumb);
+        if(black===null)continue;
+        if(black){
+          const full=await idbGet(imgKey(h.id));
+          const t=full?await makeThumb(full):'';
+          if(!t)continue;
+          h.thumb=t;fixed=true;
+        }
+        h.thumbChecked=1;changed=true;
+      }catch(e){}
+    }
+    if(changed)persist();
+    if(fixed)renderHistory();
+  }).catch(()=>{});
+  return _archiveChain;
 }
 let _archiveChain=Promise.resolve(),_archiveWarned=false;
 function queueArchive(entries){
@@ -4244,22 +4362,102 @@ $('exportModBtn').onclick=async()=>{
   downloadParts(parts,`Image-模块-${stamp()}.json`);
   setBackupStatus(`已导出 ${mods.length} 个模块`,'ok');
 };
-async function readJSONFile(e){
+/* 分块读备份：history 数组里的图片一条一条交给 onHistory，避免整包进内存导致页面重启 */
+async function readBackup(file,onHistory,step=2*1024*1024){
+  const dec=new TextDecoder(),rest=[];
+  let item=null,depth=0,inStr=false,carry=0,inHist=false,key=null,lastKey='';
+  const text=parts=>{const all=new Uint8Array(parts.reduce((n,p)=>n+p.length,0));let o=0;for(const p of parts){all.set(p,o);o+=p.length}return dec.decode(all)};
+  for(let off=0;off<file.size;off+=step){
+    const c=new Uint8Array(await file.slice(off,off+step).arrayBuffer()),len=c.length;
+    let from=0,i=0;
+    const keep=to=>{if(to>from){if(item)item.push(c.slice(from,to));else if(!inHist)rest.push(c.slice(from,to))}from=to};
+    const slashes=(a,b)=>{let n=0;while(b-n>a&&c[b-n-1]===92)n++;return n===b-a?n+carry:n};
+    while(i<len){
+      if(inStr){
+        const q=c.indexOf(34,i),end=q<0?len:q,n=slashes(i,end);
+        if(key)key.push(c.slice(i,end));
+        carry=0;
+        if(q<0){carry=n%2;i=len;break}
+        i=q+1;
+        if(n%2){if(key)key.push(c.slice(q,q+1));continue}
+        inStr=false;
+        if(key){lastKey=text(key);key=null}
+        continue;
+      }
+      const ch=c[i];
+      if(ch===34){inStr=true;carry=0;if(depth===1)key=[]}
+      else if(ch===123||ch===91){
+        if(inHist&&depth===2&&ch===123){from=i;item=[]}
+        depth++;
+        if(ch===91&&depth===2&&lastKey==='history'){keep(i+1);inHist=true}
+      }else if(ch===125||ch===93){
+        depth--;
+        if(item&&depth===2){
+          keep(i+1);
+          const json=text(item);item=null;
+          await onHistory(JSON.parse(json));
+        }else if(inHist&&depth===1){inHist=false;from=i}
+      }
+      i++;
+    }
+    keep(len);
+  }
+  if(depth!==0||inStr)throw Error('文件不完整或格式不正确');
+  return JSON.parse(text(rest));
+}
+/* 原图直接存进 IndexedDB，内存里只留缩略图 */
+async function storeImported(h){
+  if(!h.id)h.id=uid('h');
+  if(!h.url)return h;
+  try{await idbSet(imgKey(h.id),h.url)}
+  catch(e){throw Error('存储空间不足，导入已停止')}
+  const thumb=await makeThumb(h.url);
+  if(thumb){h.thumb=thumb;delete h.thumbChecked}
+  if(h.thumb)delete h.url;
+  return h;
+}
+let _importing=false;
+async function runImport(e,job){
   const f=e.target.files[0];e.target.value='';
-  if(!f)return null;
-  try{return JSON.parse(await f.text())}catch(err){setBackupStatus('文件格式不正确','err');return null}
+  if(!f||_importing)return;
+  const go=async()=>{
+    _importing=true;
+    $('importAllBtn').disabled=$('importModBtn').disabled=true;
+    setBackupStatus('正在读取备份，请不要离开页面…');
+    try{await _archiveChain;await job(f)}
+    catch(err){setBackupStatus(err instanceof SyntaxError?'文件格式不正确':(err.message||'导入失败'),'err')}
+    finally{_importing=false;$('importAllBtn').disabled=$('importModBtn').disabled=false}
+  };
+  return go;
 }
 $('importAllBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async e=>{
-  const x=await readJSONFile(e);if(!x)return;
-  askConfirm('导入全部数据','现有内容会被这个备份覆盖，确定继续吗？',()=>{
-    try{applyFull(x);setBackupStatus('导入成功','ok')}catch(err){setBackupStatus(err.message,'err')}
+  const go=await runImport(e,async f=>{
+    if((await f.slice(0,100).text()).includes('"imageStudioModules"'))throw Error('这不是完整备份文件，请用“导入所选”');
+    const list=[];
+    const x=await readBackup(f,async h=>{list.push(await storeImported(h));setBackupStatus(`已读入历史图 ${list.length} 张…`)});
+    if(Array.isArray(x.history))x.history=list;
+    applyFull(x);
+    repairThumbs();
+    setBackupStatus('导入成功','ok');
   });
+  if(go)askConfirm('导入全部数据','现有内容会被这个备份覆盖，确定继续吗？',go);
 };
 $('importModBtn').onclick=()=>{if(selectedModules().length)$('importModFile').click()};
 $('importModFile').onchange=async e=>{
-  const x=await readJSONFile(e);if(!x)return;
-  try{setBackupStatus(mergeModules(x,selectedModules()),'ok')}catch(err){setBackupStatus(err.message,'err')}
+  const mods=selectedModules();
+  const go=await runImport(e,async f=>{
+    const want=mods.includes('history'),have=new Set(state.history.map(h=>h.id)),list=[];
+    const x=await readBackup(f,async h=>{
+      if(!want||!h||have.has(h.id))return;
+      list.push(await storeImported(h));
+      setBackupStatus(`已读入历史图 ${list.length} 张…`);
+    });
+    if(Array.isArray(x.history))x.history=list;
+    setBackupStatus(mergeModules(x,mods),'ok');
+    repairThumbs();
+  });
+  if(go)go();
 };
 
 /* GitHub 备份：每个模块单独存文件，大文件分片，一次提交完成 */
@@ -4548,6 +4746,16 @@ $('histViewSave').onclick=async()=>{
 
 /* 更新弹窗：以后每次更新，在数组最前面加一条新版本即可 */
 const CHANGELOG=[
+  {version:'1.4.7',date:'2026-12-30',items:[
+    '修复导入大备份时页面重启，历史图改为一张一张读入'
+  ]},
+  {version:'1.4.6',date:'2026-12-30',items:[
+    '姿势页导入支持 DOC 和 PDF'
+  ]},
+  {version:'1.4.5',date:'2026-12-30',items:[
+    '修复历史生图缩略图变黑，已经变黑的会自动重新生成',
+    '更新日志按日期分组'
+  ]},
   {version:'1.4.4',date:'2026-12-30',items:[
     '修复文件夹页底部出现白条'
   ]},
@@ -4602,13 +4810,18 @@ const CHANGELOG=[
 ];
 const APP_VERSION=CHANGELOG[0].version;
 const updateItems=c=>`<ul class="update-list">${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`;
+function logByDate(list){
+  const days=new Map();
+  list.forEach(c=>{if(!days.has(c.date))days.set(c.date,[]);days.get(c.date).push(c)});
+  return [...days].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,vers],i)=>`<details class="log-day"${i?'':' open'}><summary>${date}<span>${vers.length} 个版本</span></summary>${vers.map(c=>`<div class="up-ver">v${c.version}</div>${updateItems(c)}`).join('')}</details>`).join('');
+}
 let updateShowingHistory=false;
 function renderUpdateSheet(){
   const c=CHANGELOG[0],h=updateShowingHistory;
   $('updateEyebrow').textContent=h?'CHANGELOG':"WHAT'S NEW";
   $('updateTitle').textContent=h?'往期更新':'v'+c.version;
   $('updateDate').textContent=h?`共 ${CHANGELOG.length-1} 个版本`:c.date+' 更新';
-  $('updateBody').innerHTML=h?CHANGELOG.slice(1).map(x=>`<div class="up-ver">v${x.version}<span>${x.date}</span></div>${updateItems(x)}`).join(''):updateItems(c);
+  $('updateBody').innerHTML=h?logByDate(CHANGELOG.slice(1)):updateItems(c);
   $('updateHistoryBtn').textContent=h?'返回本次更新':'查看往期更新';
   $('updateBody').scrollTop=0;
 }
@@ -4640,7 +4853,7 @@ document.querySelectorAll('details[data-panel]').forEach(d=>{
   d.addEventListener('toggle',()=>{openPanels[d.dataset.panel]=d.open;try{localStorage.setItem(panelKey,JSON.stringify(openPanels))}catch(e){}});
 });
 
-$('changelogList').innerHTML=CHANGELOG.map(c=>`<div class="log-item"><strong>v${c.version}</strong> <span class="subtle">${c.date}</span><ul>${c.items.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></div>`).join('');
+$('changelogList').innerHTML=logByDate(CHANGELOG);
 $('currentVersion').textContent='v'+APP_VERSION;
 function newer(a,b){const x=a.split('.').map(Number),y=b.split('.').map(Number);for(let i=0;i<3;i++){if((x[i]||0)!==(y[i]||0))return (x[i]||0)>(y[i]||0)}return false}
 $('checkUpdateBtn').onclick=async()=>{
@@ -4788,6 +5001,7 @@ loadFromIDB().then(found=>{
   if(found){
     refreshAllUI();
     queueArchive(state.history.slice());
+    repairThumbs();
   }else{
     // Migrate existing localStorage data into IndexedDB silently
     openIDB().then(()=>idbSet(idbKey,state)).then(()=>queueArchive(state.history.slice())).catch(()=>{});
